@@ -1,0 +1,274 @@
+﻿@page "{username?}"
+@model EdzoSeged.Pages.User.UserMainPageModel
+
+
+
+
+<h2>Felhasználói oldal - @Model.LoggedInUser?.Username</h2>
+
+<!-- ============================================================
+     EDZŐ VÁLASZTÁSA
+     ------------------------------------------------------------
+     Csak akkor jelenik meg, ha a felhasználónak még nincs edzője
+     ============================================================ -->
+@if (Model.LoggedInUser?.CoachId == null)
+{
+    <h3>Válassz edzőt</h3>
+
+    <!-- POST kérés → OnPostSelectCoach -->
+    <form method="post" asp-page-handler="SelectCoach">
+
+        <!-- A felhasználónév továbbítása rejtett mezőben -->
+        <input type="hidden"
+               name="username"
+               value="@Model.LoggedInUser?.Username" />
+
+        <!-- Edzők listája legördülő menüben -->
+        <select name="CoachId" required>
+            <option value="">-- válassz edzőt --</option>
+
+            @foreach (var coach in Model.Coaches)
+            {
+                <option value="@coach.Id">
+                    @coach.Username
+                </option>
+            }
+        </select>
+
+        <button type="submit">Kiválasztás</button>
+    </form>
+}
+
+<!-- ============================================================
+     EDZŐHÖZ TARTOZÓ EDZÉSTERVEK
+     ------------------------------------------------------------
+     Akkor jelenik meg, ha már van kiválasztott edző
+     ============================================================ -->
+@if (Model.SelectedCoach != null)
+{
+    <h3>Edző: @Model.SelectedCoach.Username</h3>
+
+    <h4>Edzéstervek</h4>
+
+    <!-- POST kérés → OnPostSelectPlan -->
+    <form method="post" asp-page-handler="SelectPlan">
+
+        <!-- Felhasználónév továbbítása -->
+        <input type="hidden"
+               name="username"
+               value="@Model.LoggedInUser?.Username" />
+
+        <!-- Edzéstervek kiválasztása -->
+        <select name="WorkoutPlanId">
+            @foreach (var plan in Model.WorkoutPlans)
+            {
+                <option value="@plan.Id">
+                    @plan.Name
+                </option>
+            }
+        </select>
+
+        <button type="submit">Kiválasztás</button>
+    </form>
+}
+
+<!-- ============================================================
+     KIVÁLASZTOTT EDZÉSTERV RÉSZLETEI
+     ============================================================ -->
+<h3>Kiválasztott edzésterv</h3>
+
+@if (Model.WorkoutPlans.Any())
+{
+    @foreach (var plan in Model.WorkoutPlans)
+    {
+        <!-- Egy edzésterv dobozos megjelenítése -->
+        <div style="margin:15px 0; padding:10px; border:1px solid #ccc;">
+            <h4>@plan.Name</h4>
+
+            <!-- Alap információk -->
+            <p>
+                <strong>Nehézség:</strong> @plan.Difficulty <br />
+                <strong>Időtartam:</strong> @plan.DurationMinutes perc <br />
+                <strong>Elégetett kalória:</strong> @plan.BurnedCalories kcal
+            </p>
+
+            <!-- ====================================================
+                 GYAKORLATOK LISTÁJA
+                 ==================================================== -->
+            @if (plan.Exercises != null && plan.Exercises.Any())
+            {
+                <h5>Feladatok</h5>
+                <ul>
+                    @foreach (var ex in plan.Exercises)
+                    {
+                        <li>
+                            @ex.Name – <i>@ex.Difficulty</i>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <p><i>Nincsenek feladatok ehhez az edzéstervhez.</i></p>
+            }
+        </div>
+    }
+}
+else
+{
+    <p><i>Még nincs kiválasztott edzésterv.</i></p>
+}
+
+<!-- ============================================================
+     MAGASSÁG MEGADÁSA
+     ------------------------------------------------------------
+     Csak akkor jelenik meg, ha még nincs rögzítve
+     ============================================================ -->
+@if (Model.UserHeight == null)
+{
+    <h3>Magasság megadása</h3>
+
+    <!-- POST → OnPostSetHeight -->
+    <form method="post" asp-page-handler="SetHeight">
+
+        <input type="hidden"
+               name="username"
+               value="@Model.LoggedInUser?.Username" />
+
+        <!-- Magasság cm-ben -->
+        <input type="number"
+               step="0.1"
+               name="Height"
+               placeholder="Magasság (cm)"
+               required />
+
+        <button type="submit">Mentés</button>
+    </form>
+}
+else
+{
+    <!-- Már rögzített magasság -->
+    <h3>Magasság: @Model.UserHeight.HeightCm cm</h3>
+}
+
+<!-- ============================================================
+     FEJLŐDÉSI ADATOK FELVITELE
+     ============================================================ -->
+<h3>Fejlődési adatok hozzáadása</h3>
+
+<!-- POST → OnPostAddProgress -->
+<form method="post" asp-page-handler="AddProgress">
+
+    <input type="hidden"
+           name="username"
+           value="@Model.LoggedInUser?.Username" />
+
+    <input type="number" step="0.1" name="Weight" placeholder="Súly (kg)" required />
+    <input type="number" name="Calories" placeholder="Napi kalória" required />
+    <input type="number" name="PersonalRecord" placeholder="Személyes rekord" required />
+
+    <button type="submit">Hozzáadás</button>
+</form>
+
+<!-- ============================================================
+     FEJLŐDÉSI ADATOK TÁBLÁZATBAN
+     ============================================================ -->
+<h3>Fejlődési adatok</h3>
+
+<table>
+    <thead>
+        <tr>
+            <th>Dátum</th>
+            <th>Súly (kg)</th>
+            <th>Kalória</th>
+            <th>Személyes rekord</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.ProgressData)
+        {
+            <tr>
+                <td>@p.Date.ToShortDateString()</td>
+                <td>@p.WeightKg</td>
+                <td>@p.DailyCalories</td>
+                <td>@p.PersonalRecord</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- ============================================================
+     XML EXPORT
+     ============================================================ -->
+<form method="post" asp-page-handler="ExportXml">
+    <input type="hidden"
+           name="username"
+           value="@Model.LoggedInUser?.Username" />
+    <button type="submit">Export XML</button>
+</form>
+
+<!-- ============================================================
+     SZEMÉLYES REKORD GRAFIKON
+     ============================================================ -->
+<h3>Személyes rekord grafikon</h3>
+
+<!--
+    A Chart.js a JSON adatokat a data-chart attribútumból kapja
+-->
+<canvas id="prChart"
+        width="400"
+        height="200"
+        data-chart='@Html.Raw(Model.ChartDataJson)'>
+</canvas>
+
+@section Scripts {
+
+    <!-- Chart.js könyvtár -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Az oldal betöltése után fut le
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const chartElement = document.getElementById("prChart");
+            if (!chartElement) return;
+
+            // JSON adat kiolvasása
+            const raw = chartElement.dataset.chart;
+            if (!raw) return;
+
+            let chartData = [];
+            try {
+                chartData = JSON.parse(raw);
+            } catch {
+                console.error("Hibás diagram adat");
+                return;
+            }
+
+            if (chartData.length === 0) return;
+
+            // Tengelyek adatai
+            const labels = chartData.map(x => x.date);
+            const values = chartData.map(x => x.record);
+
+            // Diagram létrehozása
+            new Chart(chartElement, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Személyes rekord",
+                        data: values,
+                        borderWidth: 2,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: false }
+                    }
+                }
+            });
+        });
+    </script>
+}

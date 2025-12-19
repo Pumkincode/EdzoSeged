@@ -1,0 +1,181 @@
+﻿@page
+@model EdzoSeged.Pages.Shared.RegisterModel
+
+@{
+    // Az oldal címe, amely megjelenik a böngésző fülén és a layoutban
+    ViewData["Title"] = "Register";
+}
+
+
+<!-- ============================================================
+     REGISZTRÁCIÓS ŰRLAP
+     ------------------------------------------------------------
+     Az űrlap POST metódussal működik.
+     A beküldött adatokat a RegisterModel.OnPost() dolgozza fel.
+     ============================================================ -->
+<form method="post">
+
+    <!-- ========================================================
+         FELHASZNÁLÓNÉV MEGADÁSA
+         ======================================================== -->
+    <div class="form-group">
+        <label for="Username">Felhasználónév:</label>
+
+        <!-- Beviteli mező, amely az Input.Username property-hez kötődik -->
+        <input type="text"
+               id="Username"
+               name="Input.Username"
+               required />
+
+        <!-- Hibajelzés, ha a felhasználónév érvénytelen -->
+        <span class="text-danger"
+              asp-validation-for="Input.Username"></span>
+    </div>
+
+    <!-- ========================================================
+         NEM (GENDER) KIVÁLASZTÁSA
+         ======================================================== -->
+    <div class="form-group">
+        <label for="Gender">Nem:</label>
+
+        <!-- Legördülő lista, az Input.Gender kapja az értéket -->
+        <select id="Gender"
+                name="Input.Gender"
+                required>
+            <option value="">Válassz</option>
+            <option value="Férfi">Férfi</option>
+            <option value="Nő">Nő</option>
+        </select>
+
+        <!-- Hibajelzés nem választása esetén -->
+        <span class="text-danger"
+              asp-validation-for="Input.Gender"></span>
+    </div>
+
+    <!-- ========================================================
+         ÉLETKOR MEGADÁSA
+         ======================================================== -->
+    <div class="form-group">
+        <label for="Age">Életkor:</label>
+
+        <!-- HTML szintű validáció (min / max értékek) -->
+        <input type="number"
+               id="Age"
+               name="Input.Age"
+               min="16"
+               max="120"
+               required />
+
+        <span class="text-danger"
+              asp-validation-for="Input.Age"></span>
+    </div>
+
+    <!-- ========================================================
+         EMAIL CÍM
+         ======================================================== -->
+    <div class="form-group">
+        <label for="Email">Email cím:</label>
+
+        <!-- Email típusú mező, böngésző oldali validációval -->
+        <input type="email"
+               id="Email"
+               name="Input.Email"
+               required />
+
+        <span class="text-danger"
+              asp-validation-for="Input.Email"></span>
+    </div>
+
+    <!-- ========================================================
+         SZEREPKÖR KIVÁLASZTÁSA
+         --------------------------------------------------------
+         A felhasználó Edző vagy Felhasználó lehet
+         ======================================================== -->
+    <div class="form-group">
+        <label>Regisztrálok mint:</label>
+
+        <!-- Edző szerepkör -->
+        <input type="radio"
+               id="coachRole"
+               name="Input.Role"
+               value="Edző"
+               checked />
+        <label for="coachRole">Edző</label>
+
+        <!-- Felhasználó szerepkör -->
+        <input type="radio"
+               id="userRole"
+               name="Input.Role"
+               value="Felhasználó" />
+        <label for="userRole">Felhasználó</label>
+
+        <span class="text-danger"
+              asp-validation-for="Input.Role"></span>
+    </div>
+
+    <!-- ========================================================
+         JELSZÓ MEGADÁSA
+         ======================================================== -->
+    <div class="form-group">
+        <label for="Password">Jelszó:</label>
+
+        <!-- Jelszó mező, az Input.Password property-be kerül -->
+        <input type="password"
+               id="Password"
+               name="Input.Password"
+               required />
+
+        <span class="text-danger"
+              asp-validation-for="Input.Password"></span>
+    </div>
+
+    <!-- ========================================================
+         JELSZÓ MEGJELENÍTÉSE / ELREJTÉSE
+         --------------------------------------------------------
+         JavaScript segítségével váltja a mező típusát
+         ======================================================== -->
+    <div class="form-group show-password">
+        <input type="checkbox" id="showPassword" />
+        <label for="showPassword">Jelszó megjelenítése</label>
+    </div>
+
+    <!-- ========================================================
+         REGISZTRÁCIÓ GOMB
+         ======================================================== -->
+    <div class="text-center">
+        <button type="submit">
+            Regisztráció
+        </button>
+    </div>
+
+</form>
+
+<!-- ============================================================
+     SIKERES REGISZTRÁCIÓ ÜZENET
+     ------------------------------------------------------------
+     TempData-ból érkezik az OnPost() metódusból
+     ============================================================ -->
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["SuccessMessage"]
+
+        <div class="mt-2">
+            <a class="btn btn-primary" asp-page="/Index">
+                Vissza a főoldalra
+            </a>
+        </div>
+    </div>
+}
+
+<!-- ============================================================
+     GLOBÁLIS VALIDÁCIÓS HIBÁK
+     ------------------------------------------------------------
+     ModelState-ben tárolt backend hibák megjelenítése
+     ============================================================ -->
+@foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+{
+    <div class="alert alert-danger">
+        @error.ErrorMessage
+    </div>
+}

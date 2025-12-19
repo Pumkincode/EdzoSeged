@@ -1,0 +1,144 @@
+﻿@page "{userId:int}"
+@model EdzoSeged.Pages.Coach.ProfileModel
+
+@{
+    // ------------------------------------------------------------
+    // Az oldal címe
+    // A böngésző fülén jelenik meg
+    // ------------------------------------------------------------
+    ViewData["Title"] = "Felhasználói profil";
+}
+
+
+<h2>@Model.User.Username profilja</h2>
+
+<!-- ============================================================
+     ALAP ADATOK MEGJELENÍTÉSE
+     ------------------------------------------------------------
+     - Magasság
+     - Legutóbb rögzített testsúly
+     ============================================================ -->
+<div class="mt-3">
+
+    <!-- Felhasználó magasságának megjelenítése -->
+    <p>
+        <strong>Magasság:</strong> @Model.Height cm
+    </p>
+
+    <!--
+        Legutóbb rögzített testsúly megjelenítése
+        - LastOrDefault(): legfrissebb rekord
+        - ?? 0: ha nincs adat, akkor 0 jelenik meg
+    -->
+    <p>
+        <strong>Legutóbbi súly:</strong>
+        @(Model.Weights.LastOrDefault()?.WeightKg ?? 0) kg
+    </p>
+</div>
+
+<hr />
+
+<!-- ============================================================
+     SÚLY ALAKULÁSA – DIAGRAM
+     ------------------------------------------------------------
+     - Chart.js könyvtárral
+     - Vonaldiagram
+     - X tengely: dátum
+     - Y tengely: testsúly
+     ============================================================ -->
+<h3>Súly alakulása</h3>
+
+<!--
+    CANVAS ELEM – DIAGRAM ALAPJA
+
+    MI TÖRTÉNIK?
+    - A backend (PageModel) elküldi a súlyadatokat
+    - JSON formában kerülnek a data attribútumokba
+    - JavaScript olvassa ki és rajzolja meg a diagramot
+-->
+<canvas id="weightChart"
+        width="400"
+        height="150"
+
+        <!-- Dátumok JSON-ként -->
+        data-dates='@System.Text.Json.JsonSerializer.Serialize(
+                                                Model.Weights.Select(w =>
+                                                        w.Date.ToString("yyyy-MM-dd")))'
+
+        <!-- Súlyértékek JSON-ként -->
+        data-values='@System.Text.Json.JsonSerializer.Serialize(
+                                                Model.Weights.Select(w => w.WeightKg))'>
+</canvas>
+
+<hr />
+
+<!-- ============================================================
+     XML EXPORT
+     ------------------------------------------------------------
+     MI TÖRTÉNIK?
+     - POST kérés indul
+     - Az ExportXml handler fut le
+     - A felhasználó adatai XML fájlba kerülnek
+     - A böngésző letölti az XML fájlt
+     ============================================================ -->
+<h3>Profil exportálása XML-be</h3>
+
+<form method="post" asp-page-handler="ExportXml">
+
+    <!--
+        Rejtett mező:
+        - felhasználó ID
+        - ez alapján történik az adatlekérés
+    -->
+    <input type="hidden" name="id" value="@Model.User.Id" />
+
+    <button type="submit" class="btn btn-primary">
+        Exportálás XML-be
+    </button>
+</form>
+
+<!-- ============================================================
+     SCRIPT SZEKCIÓ
+     ------------------------------------------------------------
+     Chart.js diagram inicializálása
+     ============================================================ -->
+@section Scripts {
+
+    <!-- Chart.js könyvtár CDN-ről -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        // Oldal teljes betöltése után fut le
+        document.addEventListener("DOMContentLoaded", () => {
+
+            // Canvas elem lekérése
+            const chartElement = document.getElementById("weightChart");
+            if (!chartElement) return;
+
+            // JSON adatok kiolvasása a data attribútumokból
+            const dates = JSON.parse(chartElement.dataset.dates);
+            const values = JSON.parse(chartElement.dataset.values);
+
+            // Diagram létrehozása
+            new Chart(chartElement, {
+                type: "line",
+                data: {
+                    // labels: dates,
+                    datasets: [{
+                        label: "Súly (kg)",
+                        //data: values,
+                        borderWidth: 2,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: false
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

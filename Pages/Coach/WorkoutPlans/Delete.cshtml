@@ -1,0 +1,103 @@
+﻿@page
+@model EdzoSeged.Pages.Coach.WorkoutPlans.DeleteModel
+
+@{
+    // Az oldal címe (böngésző fül)
+    ViewData["Title"] = "Edzésterv törlése";
+}
+
+<!-- ===================================================== -->
+<!-- OLDAL CÍME -->
+<!-- ===================================================== -->
+
+<h1>Edzésterv törlése</h1>
+
+<!-- ===================================================== -->
+<!-- HIBAKEZELÉS – HA AZ EDZÉSTERV NEM TALÁLHATÓ -->
+<!-- ===================================================== -->
+@if (Model.WorkoutPlan == null)
+{
+    <!-- Hibaüzenet megjelenítése -->
+    <div class="alert alert-danger">
+        A törölni kívánt edzésterv nem található.
+    </div>
+}
+else
+{
+    <!-- ================================================= -->
+    <!-- MEGERŐSÍTÉS A TÖRLÉS ELŐTT -->
+    <!-- ================================================= -->
+
+    <h3>Biztosan szeretnéd törölni ezt az edzéstervet?</h3>
+
+    <!-- Edzésterv adatainak megjelenítése egy kártyában -->
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <!-- Edzésterv neve -->
+            <h4 class="card-title">@Model.WorkoutPlan.Name</h4>
+
+            <!-- Edzésterv részletes adatai -->
+            <dl class="row">
+
+                <dt class="col-sm-3">Elégethető kalória</dt>
+                <dd class="col-sm-9">
+                    @Model.WorkoutPlan.BurnedCalories
+                </dd>
+
+                <dt class="col-sm-3">Időtartam (perc)</dt>
+                <dd class="col-sm-9">
+                    @Model.WorkoutPlan.DurationMinutes
+                </dd>
+
+                <dt class="col-sm-3">Nehézség</dt>
+                <dd class="col-sm-9">
+                    @Model.WorkoutPlan.Difficulty
+                </dd>
+
+                <dt class="col-sm-3">Típus</dt>
+                <dd class="col-sm-9">
+                    @Model.WorkoutPlan.Type
+                </dd>
+
+                <!-- Gyakorlatok listázása -->
+                <dt class="col-sm-3">Gyakorlatok</dt>
+                <dd class="col-sm-9">
+
+                    @if (Model.WorkoutPlan.Exercises != null &&
+                                    Model.WorkoutPlan.Exercises.Any())
+                    {
+                        <!-- Gyakorlatok felsorolása vesszővel elválasztva -->
+                        @string.Join(", ",
+                        Model.WorkoutPlan.Exercises.Select(e => e.Name))
+                                }
+                    else
+                    {
+                        <!-- Ha nincs egyetlen gyakorlat sem -->
+                        <span>Nincsenek megadott gyakorlatok.</span>
+                    }
+
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- ================================================= -->
+    <!-- TÖRLÉS MEGERŐSÍTŐ ŰRLAP -->
+    <!-- ================================================= -->
+
+    <form method="post">
+        <!-- Rejtett mező az edzésterv azonosítójával -->
+        <input type="hidden" asp-for="WorkoutPlan.Id" />
+
+        <!-- Törlés gomb -->
+        <button type="submit" class="btn btn-danger">
+            Törlés
+        </button>
+
+        <!-- Visszalépés az edzéstervek listájára -->
+        <a asp-page="./Index" class="btn btn-secondary">
+            Mégse
+        </a>
+    </form>
+}

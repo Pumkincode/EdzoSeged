@@ -1,0 +1,228 @@
+﻿@page
+@model EdzoSeged.Pages.Coach.CoachMainPageModel
+
+@{
+    // ------------------------------------------------------------
+    // Oldal címe
+    // Ez jelenik meg a böngésző fülén
+    // ------------------------------------------------------------
+    ViewData["Title"] = "Coach Dashboard";
+}
+
+
+<h2>Üdv, @Model.Username!</h2>
+
+<h1 class="mb-4">Edzői kezdőoldal</h1>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <!--
+            GOMB: edzéstervek kezelése
+            Kattintás : /Coach/WorkoutPlans/Index Razor Page
+        -->
+        <a asp-page="/Coach/WorkoutPlans/Index" class="btn btn-success">
+            Tovább az edzéstervekhez
+        </a>
+
+        <div>
+            <h2 class="mb-0">Feliratkozott felhasználók</h2>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     SZŰRŐ ŰRLAP
+     ------------------------------------------------------------
+     MI TÖRTÉNIK?
+     - GET metódussal küld adatokat
+     - Az OnGetAsync() újra lefut
+     - Paraméterek: gender, minAge, maxAge
+     - Az adatbázis-lekérdezés már szűrve történik
+     ============================================================ -->
+<form method="get" class="mb-3">
+
+    <!-- =======================
+         NEM SZERINTI SZŰRÉS
+         ======================= -->
+    <label>
+        Nem:
+        <select name="gender">
+            <option value="">Mind</option>
+
+          
+            <option value="Férfi"
+                    selected="@(Model.Gender == "Férfi" ? "selected" : "")">
+                Férfi
+            </option>
+
+            <option value="Nő"
+                    selected="@(Model.Gender == "Nő" ? "selected" : "")">
+                Nő
+            </option>
+        </select>
+    </label>
+
+    <!-- =======================
+         MINIMUM ÉLETKOR
+         ======================= -->
+    <label>
+        Kor minimum:
+        <input type="number" name="minAge" value="@Model.MinAge" />
+    </label>
+
+    <!-- =======================
+         MAXIMUM ÉLETKOR
+         ======================= -->
+    <label>
+        Kor maximum:
+        <input type="number" name="maxAge" value="@Model.MaxAge" />
+    </label>
+
+    <!-- =======================
+         SZŰRÉS INDÍTÁSA
+         ======================= -->
+    <button type="submit" class="btn btn-primary">Szűrés</button>
+</form>
+
+<!-- ============================================================
+     FELHASZNÁLÓK TÁBLÁZATA
+     ------------------------------------------------------------
+     Csak akkor jelenik meg, ha van legalább 1 felhasználó
+     ============================================================ -->
+@if (Model.Subscribers.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Név</th>
+                <th>Kor</th>
+                <th>Nem</th>
+                <th>Edzésterv</th>
+                <th>Profil</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            <!--
+                MINDEN feliratkozott felhasználó
+                egy sorban jelenik meg
+            -->
+            @foreach (var user in Model.Subscribers)
+            {
+                <tr>
+                    <!-- Felhasználónév -->
+                    <td>@user.Username</td>
+
+                    <!-- Életkor -->
+                    <td>@user.Age</td>
+
+                    <!-- Nem -->
+                    <td>@user.Gender</td>
+
+                    <!-- ==========================
+                         EDZÉSTERVEK MEGJELENÍTÉSE
+                         ========================== -->
+                    <td>
+                        @if (user.UserWorkoutSelections != null &&
+                                        user.UserWorkoutSelections.Any())
+                        {
+                            @string.Join(", ",
+                            user.UserWorkoutSelections
+                            .Where(sel => sel.WorkoutPlan != null)
+                            .Select(sel => sel.WorkoutPlan!.Name))
+                                }
+                        else
+                        {
+                            <em>Nincs kiválasztott edzésterv</em>
+                        }
+                    </td>
+
+                    <!-- ==========================
+                         PROFIL GOMB
+                         ========================== -->
+                    <td>
+                        <!--
+                            Kattintás →
+                            /Coach/Profile?userId=...
+                        -->
+                        <a asp-page="/Coach/Profile"
+                           asp-route-userId="@user.Id"
+                           class="btn btn-outline-primary me-2">
+                            Profil megtekintése
+                        </a>
+                    </td>
+                </tr>
+            }
+
+        </tbody>
+    </table>
+}
+
+<hr />
+
+<!-- ============================================================
+     EDZÉSTERVEK NÉPSZERŰSÉGE – DIAGRAM
+     ------------------------------------------------------------
+     MI TÖRTÉNIK?
+     - Backendben kiszámolt adatok
+     - JSON formában kerülnek a data attribútumba
+     - Chart.js olvassa ki és rajzolja meg
+     ============================================================ -->
+<h2>Edzéstervek népszerűsége</h2>
+
+<!--
+    data-labels  → edzéstervek nevei
+    data-counts  → hány felhasználó választotta
+-->
+<canvas id="plansChart"
+        width="400"
+        height="150"
+        data-labels='@System.Text.Json.JsonSerializer.Serialize(Model.PlanNames)'
+        data-counts='@System.Text.Json.JsonSerializer.Serialize(Model.PlanCounts)'>
+</canvas>
+
+@section Scripts {
+
+    <!-- Chart.js külső könyvtár -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Canvas elem lekérése
+            const canvas = document.getElementById("plansChart");
+
+            // Adatok JSON-ből JavaScript tömbbé
+            const labels = JSON.parse(canvas.dataset.labels);
+            const counts = JSON.parse(canvas.dataset.counts);
+
+            // 2D rajzolási kontextus
+            const ctx = canvas.getContext("2d");
+
+            // Diagram létrehozása
+            new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: "Edzéstervek népszerűsége",
+                        data: counts,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0 // csak egész szám
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+}

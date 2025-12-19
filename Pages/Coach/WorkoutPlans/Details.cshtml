@@ -1,0 +1,73 @@
+﻿@page
+@model EdzoSeged.Pages.Coach.WorkoutPlans.DetailsModel
+
+@{
+    // Az oldal címe, ami a böngésző fülén jelenik meg
+    ViewData["Title"] = "Edzésterv részletei";
+}
+
+<!-- Oldal fő címe -->
+<h1>Edzésterv részletei</h1>
+
+
+@if (Model.WorkoutPlan == null)
+{
+    <!-- Ha az edzésterv nem található -->
+    <div class="alert alert-danger">
+        A megtekinteni kívánt edzésterv nem található.
+    </div>
+}
+else
+{
+   
+    @* EDZÉSTERV ADATAINAK MEGJELENÍTÉSE *@
+    
+    <div class="card mb-3">
+        <div class="card-body">
+
+            <!-- Edzésterv neve -->
+            <h4 class="card-title">@Model.WorkoutPlan.Name</h4>
+
+            <!-- Edzésterv részletes adatai -->
+            <dl class="row">
+
+                <!-- Elégethető kalória -->
+                <dt class="col-sm-3">Elégethető kalória</dt>
+                <dd class="col-sm-9">@Model.WorkoutPlan.BurnedCalories</dd>
+
+                <!-- Időtartam -->
+                <dt class="col-sm-3">Időtartam (perc)</dt>
+                <dd class="col-sm-9">@Model.WorkoutPlan.DurationMinutes</dd>
+
+                <!-- Nehézség -->
+                <dt class="col-sm-3">Nehézség</dt>
+                <dd class="col-sm-9">@Model.WorkoutPlan.Difficulty</dd>
+
+                <!-- Edzés típusa -->
+                <dt class="col-sm-3">Típus</dt>
+                <dd class="col-sm-9">@Model.WorkoutPlan.Type</dd>
+
+                <!-- Gyakorlatok listája -->
+                <dt class="col-sm-3">Gyakorlatok</dt>
+                <dd class="col-sm-9">
+                    @if (Model.WorkoutPlan.Exercises != null && Model.WorkoutPlan.Exercises.Any())
+                    {
+                        <!-- Gyakorlatok vesszővel elválasztva -->
+                        @string.Join(", ", Model.WorkoutPlan.Exercises.Select(e => e.Name))
+                    }
+                    else
+                    {
+                        <!-- Ha nincs egyetlen gyakorlat sem -->
+                        <span>Nincsenek megadott gyakorlatok.</span>
+                    }
+                </dd>
+            </dl>
+        </div>
+    </div>
+
+    @* ============================= *@
+    @* NAVIGÁCIÓ *@
+    @* ============================= *@
+    <!-- Visszalépés az edzéstervek listájához -->
+    <a asp-page="./Index" class="btn btn-secondary">Vissza</a>
+}

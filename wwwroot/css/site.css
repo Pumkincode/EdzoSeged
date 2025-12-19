@@ -1,0 +1,121 @@
+html {
+    font-size: 14px;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    background-color: #fff3cd;
+    font-family: Arial, sans-serif;
+}
+
+.login-container {
+    max-width: 4000px;
+    margin: 80px auto;
+    background-color: #fffbea;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.form-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+    .form-group img {
+        width: 30px;
+        height: 30px;
+        margin-right: 10px;
+    }
+
+.login-container input[type="text"],
+.login-container input[type="password"] {
+    width: 250px !important;
+    max-width: none;
+    flex: none;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+.role-options {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.show-password {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+button {
+    margin-top: 10px;
+    padding: 8px 20px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+    button:hover {
+        background-color: #0056b3;
+    }
+
+.register-link {
+    margin-top: 15px;
+    text-align: center;
+}
+
+    .register-link a {
+        text-decoration: none;
+        color: #007bff;
+        font-weight: bold;
+    }
+.register-link a:hover {
+            text-decoration: underline;
+        }
+
+@media (max-width: 600px) {
+    .login-container {
+        padding: 20px;
+    }
+
+    .form-group {
+        flex-direction: column; 
+        align-items: flex-start;
+    }
+
+    .form-group img {
+        margin-bottom: 5px;
+    }
+
+    .login-container input[type="text"],
+    .login-container input[type="password"] {
+        width: 100%;
+        max-width: none;
+    }
+
+    .role-options {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+body {
+    padding-bottom: 60px;
+
+footer {
+    position: relative; 
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    padding: 10px 0;
+}

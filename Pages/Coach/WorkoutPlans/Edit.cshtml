@@ -1,0 +1,124 @@
+﻿@page
+@model EdzoSeged.Pages.Coach.WorkoutPlans.EditModel
+
+@{
+    // Az oldal címe, ami a böngésző fülén is megjelenik
+    ViewData["Title"] = "Edzésterv szerkesztése";
+}
+
+<!-- Oldal fő címe -->
+<h2 class="mb-4">Edzésterv szerkesztése</h2>
+
+<!-- ================================
+     EDZÉSTERV SZERKESZTŐ ŰRLAP
+     POST metódussal küldi az adatokat
+     ================================ -->
+<form method="post" class="mb-4">
+
+    <!-- Modell szintű validációs hibák megjelenítése -->
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <!-- Rejtett mező az edzésterv azonosítójának -->
+    <input type="hidden" asp-for="WorkoutPlan.Id" />
+
+    <!-- ================================
+         EDZÉSTERV NEVE
+         ================================ -->
+    <div class="mb-3">
+        <label asp-for="WorkoutPlan.Name" class="form-label">
+            Edzésterv neve
+        </label>
+
+        <input asp-for="WorkoutPlan.Name" class="form-control" />
+
+        <!-- Hibajelzés, ha a név nem érvényes -->
+        <span asp-validation-for="WorkoutPlan.Name" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         ELÉGETHETŐ KALÓRIA
+         ================================ -->
+    <div class="mb-3">
+        <label asp-for="WorkoutPlan.BurnedCalories" class="form-label">
+            Elégethető kalória
+        </label>
+
+        <input asp-for="WorkoutPlan.BurnedCalories" class="form-control" />
+
+        <span asp-validation-for="WorkoutPlan.BurnedCalories" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         IDŐTARTAM
+         ================================ -->
+    <div class="mb-3">
+        <label asp-for="WorkoutPlan.DurationMinutes" class="form-label">
+            Időtartam (perc)
+        </label>
+
+        <input asp-for="WorkoutPlan.DurationMinutes" class="form-control" />
+
+        <span asp-validation-for="WorkoutPlan.DurationMinutes" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         NEHÉZSÉGI SZINT
+         ================================ -->
+    <div class="mb-3">
+        <label asp-for="WorkoutPlan.Difficulty" class="form-label">
+            Nehézség
+        </label>
+
+        <input asp-for="WorkoutPlan.Difficulty" class="form-control" />
+
+        <span asp-validation-for="WorkoutPlan.Difficulty" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         GYAKORLATOK LISTÁJA
+         ================================ -->
+    <div class="mb-3">
+        <label>
+            Gyakorlatok (vesszővel elválasztva)
+        </label>
+
+        <!-- A gyakorlatok szöveges formában -->
+        <input asp-for="ExercisesList" class="form-control" />
+
+        <!-- Validációs hiba megjelenítése -->
+        <span asp-validation-for="WorkoutPlan.ExercisesList" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         EDZÉSTERV TÍPUSA
+         ================================ -->
+    <div class="mb-3">
+        <label asp-for="WorkoutPlan.Type" class="form-label">
+            Edzésterv típusa
+        </label>
+
+        <input asp-for="WorkoutPlan.Type" class="form-control" />
+
+        <span asp-validation-for="WorkoutPlan.Type" class="text-danger"></span>
+    </div>
+
+    <!-- ================================
+         MŰVELETI GOMBOK
+         ================================ -->
+    <button type="submit" class="btn btn-success">
+        Mentés
+    </button>
+
+    <a asp-page="./Index" class="btn btn-secondary ms-2">
+        Vissza a listához
+    </a>
+</form>
+
+<!-- ================================
+     KLIENSOLDALI VALIDÁCIÓS SCRIPTEK
+     ================================ -->
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
